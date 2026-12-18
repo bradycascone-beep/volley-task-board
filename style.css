@@ -9,3 +9,9 @@
   border-radius: 12px;
   min-height: 400px;
 }
+.card {
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
