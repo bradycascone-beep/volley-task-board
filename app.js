@@ -52,5 +52,24 @@ function renderTasks(tasks) {
     list.appendChild(card);
   }
 }
+const form = document.querySelector("#new-task-form");
+const titleInput = document.querySelector("#new-task-title");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const title = titleInput.value.trim();
+  if (!title) return;
+
+  const { error } = await db.from("tasks").insert({ title: title });
+
+    if (error) {
+    console.error("Could not add tasks:", error.message);
+    return;
+  }
+
+  titleInput.value = "";
+  loadTasks();
+});
 
 startGuestSession().then(loadTasks);

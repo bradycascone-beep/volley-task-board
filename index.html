@@ -7,6 +7,10 @@
   </head>
   <body>
     <h1>Volleylife Task Board</h1>
+        <form id="new-task-form" class="new-task">
+      <input id="new-task-title" type="text" placeholder="Add a task..." maxlength="120" required>
+      <button type="submit">Add task</button>
+    </form>
 
     <main class="board">
 
@@ -29,7 +33,7 @@
         <h2>Done</h2>
         <div class="card-list"></div>
       </section>
-      
+
 </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
