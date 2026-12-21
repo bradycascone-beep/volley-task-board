@@ -238,6 +238,90 @@ h1 span {
   font-size: 14px;
   text-align: center;
 }
+.move-select {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid #e4e7ec;
+  border-radius: 999px;
+  background: white;
+  color: #475467;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.new-game {
+  margin-top: 10px;
+  align-items: center;
+}
+
+.game-label {
+  padding: 0 8px;
+  color: white;
+  font-weight: 700;
+}
+
+#game-opponent {
+  flex: 1;
+  min-width: 180px;
+}
+.match-card {
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.vs-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  margin: 0 -36px 12px -14px;
+  padding: 0 18px;
+  background: linear-gradient(
+    115deg,
+    var(--np-blue) 0 47%,
+    var(--np-orange) 47% 53%,
+    var(--opp-1) 53% 100%
+  );
+}
+
+.team-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid;
+  border-radius: 50%;
+  color: white;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.team-badge.home {
+  background: var(--np-blue-dark);
+  border-color: var(--np-orange);
+}
+
+.team-badge.away {
+  background: var(--opp-1);
+  border-color: var(--opp-2);
+}
+
+.vs {
+  color: white;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.match-card .delete-btn {
+  color: white;
+  z-index: 1;
+}
 @media (max-width: 768px) {
   .hero {
     padding: 28px 18px 22px;

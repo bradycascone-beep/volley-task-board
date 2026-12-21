@@ -36,3 +36,36 @@ alter table tasks
   add if not exists column priority text not null default 'normal'
     check (priority in ('low','normal','high')),
   add if not exists column due_date date;
+-- Opponent teams (shared, read-only)
+create table teams (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  short_name text not null,
+  color_1 text not null,
+  color_2 text not null
+);
+
+alter table teams enable row level security;
+grant select on teams to authenticated;
+
+create policy "signed-in users can read teams" on teams
+  for select to authenticated
+  using (true);
+
+insert into teams (name, short_name, color_1, color_2) values
+  ('Springfield',  'SC',  '#8a1538', '#ffffff'),
+  ('Vassar',       'VC',  '#6d1a36', '#b1b3b3'),
+  ('Juniata',      'JC',  '#003a70', '#ffb81c'),
+  ('Misericordia', 'MU',  '#002f6c', '#c5a253'),
+  ('MIT',          'MIT', '#a31f34', '#8a8b8c'),
+  ('NYU',          'NYU', '#57068c', '#ffffff'),
+  ('Kean',         'KU',  '#00467f', '#a7a9ac'),
+  ('Ramapo',       'RC',  '#7a1f2b', '#ffffff');
+
+-- Let tasks be games
+alter table tasks
+  add column if not exists task_type text not null default 'task'
+    check (task_type in ('task','match')),
+  add column if not exists opponent_id uuid references teams(id);
+
+notify pgrst, 'reload schema';
