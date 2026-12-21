@@ -21,5 +21,36 @@ async function startGuestSession() {
 
   console.log("New guest:", result.data.user.id);
 }
+async function loadTasks() {
+  const { data, error } = await db
+    .from("tasks")
+    .select("*")
+    .order("created_at");
 
-startGuestSession();
+  if (error) {
+    console.error("Could not load tasks:", error.message);
+    return;
+  }
+
+  renderTasks(data);
+}
+
+function renderTasks(tasks) {
+  // Empty every column first, so cards don't get added twice
+  document.querySelectorAll(".card-list").forEach((list) => {
+    list.innerHTML = "";
+  });
+
+  for (const task of tasks) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.textContent = task.title;
+
+    const list = document.querySelector(
+      `[data-status="${task.status}"] .card-list`
+    );
+    list.appendChild(card);
+  }
+}
+
+startGuestSession().then(loadTasks);

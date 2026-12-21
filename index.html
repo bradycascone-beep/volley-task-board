@@ -10,22 +10,26 @@
 
     <main class="board">
 
-        <section class="column">
-            <h2>To Do</h2>
-            <div class = "card"> Plan serve-recieve drills </div>
-        </section>
+      <section class="column" data-status="todo">
+        <h2>To Do</h2>
+        <div class="card-list"></div>
+      </section>
 
-        <section class="column">
-            <h2>In Progress</h2>
-        </section>
+      <section class="column" data-status="in_progress">
+        <h2>In Progress</h2>
+        <div class="card-list"></div>
+      </section>
 
-        <section class="column">
-            <h2>In Review</h2>
-        </section>
-        
-        <section class="column">
-            <h2>Done</h2>
-        </section>
+      <section class="column" data-status="in_review">
+        <h2>In Review</h2>
+        <div class="card-list"></div>
+      </section>
+
+      <section class="column" data-status="done">
+        <h2>Done</h2>
+        <div class="card-list"></div>
+      </section>
+      
 </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
