@@ -322,6 +322,124 @@ h1 span {
   color: white;
   z-index: 1;
 }
+.score-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #e4e7ec;
+}
+
+.score-form input {
+  width: 56px;
+  padding: 6px 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  font: inherit;
+  text-align: center;
+}
+
+.score-form button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--np-orange);
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.result.win { background: #d1fadf; color: #067647; }
+.result.loss { background: #fee4e2; color: #b42318; }
+.record-card {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  color: white;
+}
+
+.record-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.record-value {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.record-detail {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.history {
+  margin: 0 32px 40px;
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.history h2 {
+  margin: 0 0 12px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eaecf0;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-title {
+  font-weight: 600;
+}
+
+.history-meta,
+.history-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.history-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-completed { background: #d1fadf; color: #067647; }
+.pill-open { background: #e8efff; color: var(--np-blue); }
+.pill-deleted { background: #f2f4f7; color: #475467; }
 @media (max-width: 768px) {
   .hero {
     padding: 28px 18px 22px;
@@ -348,5 +466,11 @@ h1 span {
 
   .delete-btn {
     opacity: 1;
+  }
+    .record-card {
+    position: static;
+    align-items: flex-start;
+    width: fit-content;
+    margin-bottom: 16px;
   }
 }

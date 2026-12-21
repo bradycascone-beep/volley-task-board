@@ -48,6 +48,8 @@ async function loadTasks() {
 
   clearMessage();
   renderTasks(data);
+    updateRecord(data);
+      renderHistory(data);
 }
 const emptyMessages = {
   todo: "Time to do some practice! Drag a task here to get started.",
@@ -103,7 +105,144 @@ function createVsBanner(team) {
   banner.append(home, vs, away);
   return banner;
 }
+function createScoreForm(task) {
+  const form = document.createElement("form");
+  form.className = "score-form";
 
+  const npInput = document.createElement("input");
+  npInput.type = "number";
+  npInput.min = 0;
+  npInput.max = 3;
+  npInput.required = true;
+  npInput.placeholder = "NP";
+  npInput.setAttribute("aria-label", "New Paltz sets won");
+
+  const dash = document.createElement("span");
+  dash.textContent = "–";
+
+  const oppInput = document.createElement("input");
+  oppInput.type = "number";
+  oppInput.min = 0;
+  oppInput.max = 3;
+  oppInput.required = true;
+  oppInput.placeholder = "OPP";
+  oppInput.setAttribute("aria-label", "Opponent sets won");
+
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "submit";
+  saveBtn.textContent = "Save score";
+
+  form.append(npInput, dash, oppInput, saveBtn);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveScore(task.id, Number(npInput.value), Number(oppInput.value));
+  });
+
+  return form;
+}
+function updateRecord(tasks) {
+  let wins = 0;
+  let losses = 0;
+
+
+  for (const task of tasks) {
+    if(task.task_type === "match" && task.status === "done" && task.np_sets !== null && task.opp_sets !== null) {
+      // with a score, add 1 to wins or losses.
+      if (task.np_sets > task.opp_sets) {
+        wins++;
+      } else {
+        losses++;
+      }
+    }
+  }
+
+  const total = wins + losses;
+  document.querySelector("#record-value").textContent = wins + "–" + losses;
+
+  if (total === 0) {
+    document.querySelector("#record-detail").textContent = "No games played yet";
+  } else {
+    const winRate = Math.round((wins / total) * 100);
+    document.querySelector("#record-detail").textContent =
+      winRate + "% win rate · " + total + " games";
+  }
+}
+function formatTimestamp(timestamp) {
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function renderHistory(tasks) {
+  const list = document.querySelector("#history-list");
+  list.innerHTML = "";
+
+  if (tasks.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "history-empty";
+    empty.textContent = "Your season log is empty. Add a task or game to get started.";
+    list.append(empty);
+    return;
+  }
+
+  const newestFirst = [...tasks].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+
+  for (const task of newestFirst) {
+    const item = document.createElement("li");
+    item.className = "history-item";
+
+    const info = document.createElement("div");
+
+    const title = document.createElement("div");
+    title.className = "history-title";
+    title.textContent = task.title;
+
+    const details = [];
+    details.push(task.task_type === "match" ? "Game" : "Task");
+    if (task.np_sets !== null && task.opp_sets !== null) {
+      details.push((task.np_sets > task.opp_sets ? "W " : "L ") + task.np_sets + "–" + task.opp_sets);
+    }
+    details.push("Added " + formatTimestamp(task.created_at));
+    if (task.completed_at) details.push("Completed " + formatTimestamp(task.completed_at));
+    if (task.deleted_at) details.push("Deleted " + formatTimestamp(task.deleted_at));
+
+    const meta = document.createElement("div");
+    meta.className = "history-meta";
+    meta.textContent = details.join(" · ");
+
+    info.append(title, meta);
+
+    const pills = document.createElement("div");
+    pills.className = "history-pills";
+
+
+    if (task.status === "done") {
+      const completedPill = document.createElement("span");
+      completedPill.className = "badge pill-completed";
+      completedPill.textContent = "Completed";
+      pills.append(completedPill);
+    } else {
+      const notCompletedPill = document.createElement("span");
+      notCompletedPill.className = "badge pill-open";
+      notCompletedPill.textContent = "Not completed";
+      pills.append(notCompletedPill);
+    }
+
+    if (task.deleted_at) {
+      const deletedPill = document.createElement("span");
+      deletedPill.className = "badge pill-deleted";
+      deletedPill.textContent = "Deleted";
+      pills.append(deletedPill);
+    }
+
+    item.append(info, pills);
+    list.append(item);
+  }
+}
 function renderTasks(tasks) {
   // Empty every column first, so cards don't get added twice
   document.querySelectorAll(".card-list").forEach((list) => {
@@ -111,6 +250,7 @@ function renderTasks(tasks) {
   });
 
   for (const task of tasks) {
+        if (task.deleted_at) continue;
     const card = document.createElement("div");
     card.className = "card";
         const titleEl = document.createElement("div");
@@ -162,6 +302,17 @@ function renderTasks(tasks) {
       if (team) {
         card.classList.add("match-card");
         card.prepend(createVsBanner(team));
+                if (task.status === "done") {
+          if (task.np_sets !== null && task.opp_sets !== null) {
+            const won = task.np_sets > task.opp_sets;
+            const result = document.createElement("span");
+            result.className = "badge result " + (won ? "win" : "loss");
+            result.textContent = (won ? "W " : "L ") + task.np_sets + "–" + task.opp_sets;
+            meta.prepend(result);
+          } else {
+            card.append(createScoreForm(task));
+          }
+        }
       }
     }
         card.draggable = true;
@@ -233,7 +384,10 @@ document.querySelectorAll(".column").forEach((column) => {
   });
 });
 async function deleteTask(taskId) {
-  const { error } = await db.from("tasks").delete().eq("id", taskId);
+  const { error } = await db
+    .from("tasks")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", taskId);
 
   if (error) {
     console.error("Could not delete task:", error.message);
@@ -250,7 +404,10 @@ function formatDate(dateString) {
 async function moveTask(taskId, newStatus) {
   const { error } = await db
     .from("tasks")
-    .update({ status: newStatus })
+        .update({
+      status: newStatus,
+      completed_at: newStatus === "done" ? new Date().toISOString() : null,
+    })
     .eq("id", taskId);
 
   if (error) {
@@ -288,5 +445,26 @@ gameForm.addEventListener("submit", async (event) => {
   gameForm.reset();
   loadTasks();
 });
+async function saveScore(taskId, npSets, oppSets) {
+  const validScore =
+    Math.max(npSets, oppSets) === 3 && Math.min(npSets, oppSets) <= 2;
+
+  if (!validScore) {
+    showMessage("Scores need one team with 3 sets and the other with 0–2.", "error");
+    return;
+  }
+  const { error } = await db
+    .from("tasks")
+    .update({ np_sets: npSets, opp_sets: oppSets })
+    .eq("id", taskId);
+
+  if (error) {
+    console.error("Could not add set scores:", error.message);
+    showMessage("Couldn't add set scores. Please try again.", "error");
+    return;
+  }
+
+  loadTasks();
+}
 
 startGuestSession().then(loadTeams).then(loadTasks);

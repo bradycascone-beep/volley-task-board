@@ -11,6 +11,11 @@
   </head>
   <body>
     <header class="hero">
+              <div class="record-card" aria-live="polite">
+        <span class="record-label">Season record</span>
+        <span class="record-value" id="record-value">0–0</span>
+        <span class="record-detail" id="record-detail">No games played yet</span>
+      </div>
       <p class="eyebrow">🏐 SUNY New Paltz Volleyball</p>
       <h1>VolleyLife <span>Task Board</span></h1>
 
@@ -38,6 +43,10 @@
         <p id="status-message" class="status-message"></p>
 
     <main class="board">
+            <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Season log</h2>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
 
       <section class="column" data-status="todo">
         <h2>To Do</h2>

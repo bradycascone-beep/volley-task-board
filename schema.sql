@@ -69,3 +69,19 @@ alter table tasks
   add column if not exists opponent_id uuid references teams(id);
 
 notify pgrst, 'reload schema';
+alter table tasks
+  add column if not exists np_sets int check (np_sets between 0 and 3),
+  add column if not exists opp_sets int check (opp_sets between 0 and 3);
+
+alter table tasks
+  add constraint valid_match_score check (
+    (np_sets is null and opp_sets is null)
+    or (greatest(np_sets, opp_sets) = 3 and least(np_sets, opp_sets) between 0 and 2)
+  );
+
+notify pgrst, 'reload schema';
+alter table tasks
+  add column if not exists completed_at timestamptz,
+  add column if not exists deleted_at timestamptz;
+
+notify pgrst, 'reload schema';
