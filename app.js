@@ -65,9 +65,17 @@ function renderTasks(tasks) {
 
     const meta = document.createElement("div");
     meta.className = "card-meta";
-    meta.textContent = task.priority;
+
+    const priorityBadge = document.createElement("span");
+    priorityBadge.className = "badge priority-" + task.priority;
+    priorityBadge.textContent = task.priority;
+    meta.append(priorityBadge);
+
     if (task.due_date) {
-      meta.textContent += " · Due " + task.due_date;
+      const dueBadge = document.createElement("span");
+      dueBadge.className = "badge due";
+      dueBadge.textContent = "Due " + formatDate(task.due_date);
+      meta.append(dueBadge);
     }
 
         const deleteBtn = document.createElement("button");
@@ -80,6 +88,11 @@ function renderTasks(tasks) {
         card.draggable = true;
     card.addEventListener("dragstart", (event) => {
       event.dataTransfer.setData("text/plain", task.id);
+      card.classList.add("dragging");
+    });
+
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
     });
 
     const list = document.querySelector(
@@ -112,10 +125,18 @@ form.addEventListener("submit", async (event) => {
 document.querySelectorAll(".column").forEach((column) => {
   column.addEventListener("dragover", (event) => {
     event.preventDefault();
+    column.classList.add("drag-over");
+  });
+
+  column.addEventListener("dragleave", (event) => {
+    if (!column.contains(event.relatedTarget)) {
+      column.classList.remove("drag-over");
+    }
   });
 
   column.addEventListener("drop", async (event) => {
     event.preventDefault();
+    column.classList.remove("drag-over");
 
     const taskId = event.dataTransfer.getData("text/plain");
     const newStatus = column.dataset.status;
@@ -127,6 +148,7 @@ document.querySelectorAll(".column").forEach((column) => {
 
     if (error) {
       console.error("Could not move and update task:", error.message);
+      showMessage("Couldn't move that task. Please try again.", "error");
       return;
     }
 
@@ -143,6 +165,10 @@ async function deleteTask(taskId) {
   }
 
   loadTasks();
+}
+function formatDate(dateString) {
+  const date = new Date(dateString + "T00:00:00");
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 startGuestSession().then(loadTasks);

@@ -3,20 +3,29 @@
   <head>
     <meta charset="UTF-8">
     <title>Task Board</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <h1>Volleylife Task Board</h1>
-        <form id="new-task-form" class="new-task">
-      <input id="new-task-title" type="text" placeholder="Add a task..." maxlength="120" required>
-            <select id="new-task-priority">
-        <option value="low">Low</option>
-        <option value="normal" selected>Normal</option>
-        <option value="high">High</option>
-      </select>
-      <input id="new-task-due" type="date">
-      <button type="submit">Add task</button>
-    </form>
+    <header class="hero">
+      <p class="eyebrow">🏐 SUNY New Paltz Volleyball</p>
+      <h1>VolleyLife <span>Task Board</span></h1>
+
+      <form id="new-task-form" class="new-task">
+        <input id="new-task-title" type="text" placeholder="Add a task..." maxlength="120" required>
+        <select id="new-task-priority">
+          <option value="low">Low</option>
+          <option value="normal" selected>Normal</option>
+          <option value="high">High</option>
+        </select>
+        <input id="new-task-due" type="date">
+        <button type="submit">Add task</button>
+      </form>
+
+      <p id="status-message" class="status-message"></p>
+    </header>
         <p id="status-message" class="status-message"></p>
 
     <main class="board">
