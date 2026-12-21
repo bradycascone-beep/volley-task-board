@@ -70,7 +70,13 @@ function renderTasks(tasks) {
       meta.textContent += " · Due " + task.due_date;
     }
 
-    card.append(titleEl, meta);
+        const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-btn";
+    deleteBtn.textContent = "×";
+    deleteBtn.setAttribute("aria-label", "Delete task");
+    deleteBtn.addEventListener("click", () => deleteTask(task.id));
+
+    card.append(titleEl, meta, deleteBtn);
         card.draggable = true;
     card.addEventListener("dragstart", (event) => {
       event.dataTransfer.setData("text/plain", task.id);
@@ -127,5 +133,16 @@ document.querySelectorAll(".column").forEach((column) => {
     loadTasks();
   });
 });
+async function deleteTask(taskId) {
+  const { error } = await db.from("tasks").delete().eq("id", taskId);
+
+  if (error) {
+    console.error("Could not delete task:", error.message);
+    showMessage("Couldn't delete that task. Please try again.", "error");
+    return;
+  }
+
+  loadTasks();
+}
 
 startGuestSession().then(loadTasks);
