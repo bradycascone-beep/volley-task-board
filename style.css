@@ -15,3 +15,15 @@
   border-radius: 8px;
   margin-bottom: 12px;
 }
+.status-message {
+  min-height: 20px;
+  font-size: 14px;
+}
+
+.status-message.info {
+  color: #667085;
+}
+
+.status-message.error {
+  color: #b42318;
+}

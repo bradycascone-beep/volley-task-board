@@ -3,6 +3,17 @@ const SUPABASE_URL = "https://cninigteztvohsabpfbw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XeuFS2oRuL_Can-2iB_Pzw_ykIG5CpX";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const statusMessage = document.querySelector("#status-message");
+
+function showMessage(text, type) {
+  statusMessage.textContent = text;
+  statusMessage.className = "status-message " + type;
+}
+
+function clearMessage() {
+  statusMessage.textContent = "";
+  statusMessage.className = "status-message";
+}
 
 async function startGuestSession() {
   const { data } = await db.auth.getSession();
@@ -22,6 +33,8 @@ async function startGuestSession() {
   console.log("New guest:", result.data.user.id);
 }
 async function loadTasks() {
+  showMessage("Loading tasks...", "info");
+
   const { data, error } = await db
     .from("tasks")
     .select("*")
@@ -29,9 +42,11 @@ async function loadTasks() {
 
   if (error) {
     console.error("Could not load tasks:", error.message);
+    showMessage("Couldn't load your tasks. Check your connection and refresh.", "error");
     return;
   }
 
+  clearMessage();
   renderTasks(data);
 }
 
