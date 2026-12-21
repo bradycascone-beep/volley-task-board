@@ -145,10 +145,14 @@ function updateRecord(tasks) {
   let wins = 0;
   let losses = 0;
 
-
   for (const task of tasks) {
-    if(task.task_type === "match" && task.status === "done" && task.np_sets !== null && task.opp_sets !== null) {
-      // with a score, add 1 to wins or losses.
+    if (
+      task.task_type === "match" &&
+      task.status === "done" &&
+      task.np_sets !== null &&
+      task.opp_sets !== null &&
+      !task.archived
+    ) {
       if (task.np_sets > task.opp_sets) {
         wins++;
       } else {
@@ -176,6 +180,7 @@ function formatTimestamp(timestamp) {
 }
 
 function renderHistory(tasks) {
+      tasks = tasks.filter((task) => !task.archived);
   const list = document.querySelector("#history-list");
   list.innerHTML = "";
 
@@ -243,13 +248,31 @@ function renderHistory(tasks) {
     list.append(item);
   }
 }
+const priorityRank = {
+  high: 1,
+  normal: 2,
+  low: 3
+};
+function compareTasks(a, b) {
+  // 1. Tasks with a due date come before tasks without one
+  if (a.due_date && !b.due_date) return -1;
+  if (!a.due_date && b.due_date) return 1;
+
+  // 2. Earlier due dates first
+  if (a.due_date && b.due_date && a.due_date !== b.due_date) {
+    return a.due_date < b.due_date ? -1 : 1;
+  }
+
+  // 3. Same date (or both empty): higher priority first
+  return priorityRank[a.priority] - priorityRank[b.priority];
+}
 function renderTasks(tasks) {
   // Empty every column first, so cards don't get added twice
   document.querySelectorAll(".card-list").forEach((list) => {
     list.innerHTML = "";
   });
 
-  for (const task of tasks) {
+    for (const task of [...tasks].sort(compareTasks)) { 
         if (task.deleted_at) continue;
     const card = document.createElement("div");
     card.className = "card";
@@ -466,5 +489,24 @@ async function saveScore(taskId, npSets, oppSets) {
 
   loadTasks();
 }
+document.querySelector("#reset-season-btn").addEventListener("click", async () => {
+  const confirmed = confirm(
+    "This will reset the season. Your season log will be cleared and your record will go back to 0–0. Unfinished tasks will stay on your board. Do you wish to proceed?"
+  );
+  if (!confirmed) return;
 
+  const { error } = await db
+    .from("tasks")
+    .update({ archived: true })
+    .eq("archived", false)
+    .or("status.eq.done,deleted_at.not.is.null");
+
+  if (error) {
+    console.error("Could not reset season:", error.message);
+    showMessage("Couldn't reset the season. Please try again.", "error");
+    return;
+  }
+
+  loadTasks();
+});
 startGuestSession().then(loadTeams).then(loadTasks);

@@ -85,3 +85,7 @@ alter table tasks
   add column if not exists deleted_at timestamptz;
 
 notify pgrst, 'reload schema';
+alter table tasks
+  add column if not exists archived boolean not null default false;
+
+notify pgrst, 'reload schema';
