@@ -49,7 +49,12 @@ async function loadTasks() {
   clearMessage();
   renderTasks(data);
 }
-
+const emptyMessages = {
+  todo: "Time to do some practice! Drag a task here to get started.",
+  in_progress: "Play in progress! Drag a task here to continue working on it.",
+  in_review: "Coach is evaluating! Drag a task here for review.",
+  done: "Lets get a win! Drag a task here to mark it as complete.",
+};
 function renderTasks(tasks) {
   // Empty every column first, so cards don't get added twice
   document.querySelectorAll(".card-list").forEach((list) => {
@@ -100,6 +105,16 @@ function renderTasks(tasks) {
     );
     list.appendChild(card);
   }
+   document.querySelectorAll(".card-list").forEach((list) => {
+    if (list.children.length === 0) {
+      const status = list.closest(".column").dataset.status;
+
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = emptyMessages[status];
+      list.appendChild(empty);
+    }
+  });
 }
 const form = document.querySelector("#new-task-form");
 const titleInput = document.querySelector("#new-task-title");
