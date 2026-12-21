@@ -45,6 +45,10 @@ function renderTasks(tasks) {
     const card = document.createElement("div");
     card.className = "card";
     card.textContent = task.title;
+        card.draggable = true;
+    card.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("text/plain", task.id);
+    });
 
     const list = document.querySelector(
       `[data-status="${task.status}"] .card-list`
@@ -70,6 +74,30 @@ form.addEventListener("submit", async (event) => {
 
   titleInput.value = "";
   loadTasks();
+});
+document.querySelectorAll(".column").forEach((column) => {
+  column.addEventListener("dragover", (event) => {
+    event.preventDefault();
+  });
+
+  column.addEventListener("drop", async (event) => {
+    event.preventDefault();
+
+    const taskId = event.dataTransfer.getData("text/plain");
+    const newStatus = column.dataset.status;
+
+    const { error } = await db
+      .from("tasks")
+      .update({ status: newStatus })
+      .eq("id", taskId);
+
+    if (error) {
+      console.error("Could not move and update task:", error.message);
+      return;
+    }
+
+    loadTasks();
+  });
 });
 
 startGuestSession().then(loadTasks);
