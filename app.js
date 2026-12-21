@@ -59,7 +59,18 @@ function renderTasks(tasks) {
   for (const task of tasks) {
     const card = document.createElement("div");
     card.className = "card";
-    card.textContent = task.title;
+        const titleEl = document.createElement("div");
+    titleEl.className = "card-title";
+    titleEl.textContent = task.title;
+
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+    meta.textContent = task.priority;
+    if (task.due_date) {
+      meta.textContent += " · Due " + task.due_date;
+    }
+
+    card.append(titleEl, meta);
         card.draggable = true;
     card.addEventListener("dragstart", (event) => {
       event.dataTransfer.setData("text/plain", task.id);
@@ -78,9 +89,11 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const title = titleInput.value.trim();
+  const priorityInput = document.querySelector("#new-task-priority");
+  const dueInput = document.querySelector("#new-task-due");
   if (!title) return;
 
-  const { error } = await db.from("tasks").insert({ title: title });
+  const { error } = await db.from("tasks").insert({ title: title, priority: priorityInput.value, due_date: dueInput.value });
 
     if (error) {
     console.error("Could not add tasks:", error.message);

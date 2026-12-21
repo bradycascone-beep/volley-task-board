@@ -31,3 +31,8 @@ create policy "update own tasks" on tasks
 create policy "delete own tasks" on tasks
   for delete to authenticated
   using (auth.uid() = user_id);
+
+alter table tasks
+  add if not exists column priority text not null default 'normal'
+    check (priority in ('low','normal','high')),
+  add if not exists column due_date date;
